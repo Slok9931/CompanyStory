@@ -1,5 +1,5 @@
 export * from './types.ts'
 export { analyse } from './analyse.ts'
 export { parseFilings } from './parse.ts'
-export { formatDate, formatMoney } from './values.ts'
+export { formatDate, formatMoney, isImplausible } from './values.ts'
 export { hasAccounts, keyFacts, shortName, summarise, tellStory, type Chapter, type Fact } from './story.ts'
