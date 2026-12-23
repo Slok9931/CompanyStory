@@ -32,6 +32,11 @@ test('finds exactly the eight known problems, most serious first', () => {
   ])
 })
 
+test('every problem has a summary short enough for one line on a phone', () => {
+  for (const { kind, summary } of record.issues) assert.ok(summary.length > 0 && summary.length <= 42, `${kind}: ${summary}`)
+  assert.equal(issue(record, 'unit-corrected').summary, 'Filed as ₹8.91 lakh, read as ₹8.91 crore.')
+})
+
 test('the wrong unit is corrected and the filed value is kept', () => {
   const year = record.years.find((y) => y.financialYear === '2023-24')!
   assert.deepEqual(year.asFiled, { revenue: 8_91_000, profit: 77_000, unit: 'lakhs' })

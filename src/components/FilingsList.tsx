@@ -3,8 +3,10 @@ import { Toggle } from '@/components/Findings'
 import { Section } from '@/components/Section'
 import { Button } from '@/components/ui/button'
 import type { CompanyRecord } from '@/lib/filings'
+import { cn } from '@/lib/utils'
 
-const LIMIT = 20
+/** Only a safeguard for enormous files. */
+const LIMIT = 200
 
 type Row = { index: number; label: string; form: string; filed: string; year: string; status: string | null; repeat: boolean; raw: unknown }
 
@@ -39,7 +41,14 @@ function toRows(record: CompanyRecord): Row[] {
 /** `target` is the filing a source link asked for. A new object each time, so repeat clicks work. */
 export function FilingsList({ record, target }: { record: CompanyRecord; target: { label: string } | null }) {
   const rows = useMemo(() => toRows(record), [record])
+  const [open, setOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
+  // A source link opens the list before the effect below scrolls to the filing.
+  const [lastTarget, setLastTarget] = useState(target)
+  if (target !== lastTarget) {
+    setLastTarget(target)
+    if (target) setOpen(true)
+  }
   const list = useRef<HTMLUListElement>(null)
   const wanted = target ? rows.findIndex((r) => r.label === target.label && !r.repeat) : -1
   const shown = showAll || wanted >= LIMIT ? rows : rows.slice(0, LIMIT)
@@ -55,7 +64,11 @@ export function FilingsList({ record, target }: { record: CompanyRecord; target:
 
   return (
     <Section id="filings" title="Original filings" intro={`${rows.length === 1 ? 'The only filing' : `All ${rows.length} filings`}, exactly as supplied and in the same order.`}>
-      <ul ref={list} className="divide-y rounded-lg border bg-card">
+      <Button variant="outline" className="no-print h-11" aria-expanded={open} aria-controls="filings-list" onClick={() => setOpen(!open)}>
+        {open ? 'Hide' : 'Show'} {rows.length === 1 ? 'the filing' : `all ${rows.length} filings`}
+      </Button>
+      {/* Always present, so that printing includes the filings. */}
+      <ul ref={list} id="filings-list" className={cn('mt-6 divide-y rounded-lg border bg-card print:block', !open && 'hidden')}>
         {shown.map((row) => (
           <li key={row.index} className="break-inside-avoid">
             <details className="group">
@@ -78,9 +91,9 @@ export function FilingsList({ record, target }: { record: CompanyRecord; target:
           </li>
         ))}
       </ul>
-      {rows.length > shown.length && (
+      {open && rows.length > shown.length && (
         <Button variant="outline" className="mt-6 h-11" onClick={() => setShowAll(true)}>
-          Show all {rows.length} filings
+          Show the other {rows.length - shown.length}
         </Button>
       )}
     </Section>

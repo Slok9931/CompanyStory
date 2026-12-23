@@ -31,6 +31,7 @@ export function analyse(file: ParsedFile): CompanyRecord {
   if (file.setAside.length > 0) {
     issues.push({
       kind: 'set-aside',
+      summary: 'Left out of the story, but listed below.',
       severity: 'high',
       confidence: 'certain',
       title: `${plural(file.setAside.length, 'filing')} could not be used`,
@@ -79,6 +80,7 @@ function removeDuplicates(all: Filing[], issues: Issue[]) {
       const written = [...new Set(copies.map((f) => String(f.filedRaw)))]
       issues.push({
         kind: 'duplicate',
+        summary: 'We counted it once.',
         severity: 'low',
         confidence: 'certain',
         title: `${kept.label} appears ${copies.length === 2 ? 'twice' : `${copies.length} times`}`,
@@ -94,6 +96,7 @@ function removeDuplicates(all: Filing[], issues: Issue[]) {
     if (versions.length > 1) {
       issues.push({
         kind: 'conflicting-id',
+        summary: 'We kept them all.',
         severity: 'medium',
         confidence: 'unsure',
         title: `Different filings share the number ${group[0].label}`,
@@ -112,6 +115,7 @@ function checkDates(filings: Filing[], issues: Issue[]) {
   if (reformatted.length > 0) {
     issues.push({
       kind: 'date-format',
+      summary: 'We read them as day, month, year.',
       severity: 'low',
       confidence: 'likely',
       title: 'Dates are written in different ways',
@@ -125,6 +129,7 @@ function checkDates(filings: Filing[], issues: Issue[]) {
   if (unreadable.length > 0) {
     issues.push({
       kind: 'date-unreadable',
+      summary: 'We kept the details but show no date.',
       severity: 'medium',
       confidence: 'certain',
       title: `${plural(unreadable.length, 'filing')} ${unreadable.length === 1 ? 'has' : 'have'} no usable date`,
@@ -207,6 +212,7 @@ function buildYears(filings: Filing[], incorporation: FilingOf<'incorporation'> 
   if (impossible.length > 0) {
     issues.push({
       kind: 'impossible-year',
+      summary: 'Left out of the yearly figures.',
       severity: 'high',
       confidence: 'certain',
       title: `${plural(impossible.length, 'filing')} cover${impossible.length === 1 ? 's' : ''} a year before the company existed`,
@@ -249,6 +255,7 @@ function buildYears(filings: Filing[], incorporation: FilingOf<'incorporation'> 
   if (missing.length > 0) {
     issues.push({
       kind: 'missing-accounts',
+      summary: 'We left a gap and did not estimate.',
       severity: 'high',
       confidence: 'certain',
       title: missing.length === 1 ? `Accounts for ${missing[0]} are missing` : `Accounts for ${missing.length} years are missing`,
@@ -263,6 +270,7 @@ function buildYears(filings: Filing[], incorporation: FilingOf<'incorporation'> 
   if (units.length > 1) {
     issues.push({
       kind: 'mixed-units',
+      summary: 'We converted them to one unit.',
       severity: 'low',
       confidence: 'certain',
       title: 'Amounts are filed in different units',
@@ -278,6 +286,7 @@ function buildYears(filings: Filing[], incorporation: FilingOf<'incorporation'> 
   if (noReturn.length > 0) {
     issues.push({
       kind: 'missing-returns',
+      summary: `We have them for ${years.length - noReturn.length} of ${years.length} years.`,
       severity: 'low',
       confidence: 'certain',
       title: 'Some annual returns are not in this file',
@@ -313,6 +322,7 @@ function reportVersions(versions: FilingOf<'accounts'>[], issues: Issue[]) {
     from === to ? `${name} did not change` : `${name} went from ${formatMoney(from)} to ${formatMoney(to)}`
   issues.push({
     kind: 'revised-accounts',
+    summary: used.revised ? 'We used the revised version.' : 'We used the most recent version.',
     severity: 'medium',
     confidence: used.revised ? 'certain' : 'likely',
     title: `Accounts for ${used.financialYear} were filed ${versions.length === 2 ? 'twice' : `${versions.length} times`}`,
@@ -374,6 +384,7 @@ function checkUnits(years: YearRecord[], issues: Issue[]) {
     const year = filed[i]
     issues.push({
       kind: 'unit-suspect',
+      summary: 'Shown as filed, so read it with care.',
       severity: 'high',
       confidence: 'unsure',
       title: `Revenue for ${year.financialYear} may be in the wrong unit`,
@@ -393,6 +404,7 @@ function applyUnit(year: YearRecord, unit: Unit, before: YearRecord, after: Year
   year.status = 'corrected'
   issues.push({
     kind: 'unit-corrected',
+    summary: `Filed as ${formatMoney(filed.revenue)}, read as ${formatMoney(year.revenue)}.`,
     severity: 'high',
     confidence: 'likely',
     title: `Revenue for ${year.financialYear} looks filed in the wrong unit`,
@@ -415,6 +427,7 @@ function checkFilingTimes(accounts: FilingOf<'accounts'>[], firstExpected: numbe
       issues.push({
         ...base,
         kind: 'early-accounts',
+        summary: 'Figures used. The date may be wrong.',
         severity: 'medium',
         confidence: 'certain',
         title: `Accounts for ${filing.financialYear} are dated before the year ended`,
@@ -429,6 +442,7 @@ function checkFilingTimes(accounts: FilingOf<'accounts'>[], firstExpected: numbe
     issues.push({
       ...base,
       kind: 'late-accounts',
+      summary: covid ? 'May be covered by a Covid extension.' : 'The company may have had an extension.',
       severity: 'low',
       confidence: 'unsure',
       title: `Accounts for ${filing.financialYear} were filed later than usual`,
@@ -471,6 +485,7 @@ function buildLoans(filings: Filing[], issues: Issue[]): Loan[] {
     if (!start) {
       issues.push({
         kind: 'loan-unmatched',
+        summary: 'Listed, but not linked to a loan.',
         severity: 'medium',
         confidence: 'unsure',
         title: 'A loan repayment has no matching loan',
@@ -485,6 +500,7 @@ function buildLoans(filings: Filing[], issues: Issue[]): Loan[] {
     if (!start.filed || !r.filed) continue // Already reported as an unreadable date.
     issues.push({
       kind: 'loan-order',
+      summary: 'Shown as repaid, with the date uncertain.',
       severity: 'high',
       confidence: 'likely',
       title: 'A loan is repaid before it begins',
@@ -502,6 +518,7 @@ function buildDirectors(filings: Filing[], issues: Issue[]): string[] {
   const report = (filing: Filing, title: string, found: string) =>
     issues.push({
       kind: 'director-mismatch',
+      summary: 'An earlier filing may be missing.',
       severity: 'medium',
       confidence: 'unsure',
       title,
@@ -533,6 +550,7 @@ function checkOrder(filings: Filing[], incorporation: Filing | null, misplaced: 
   if (early.length > 0) {
     issues.push({
       kind: 'before-incorporation',
+      summary: 'The dates are probably wrong.',
       severity: 'high',
       confidence: 'likely',
       title: `${plural(early.length, 'filing')} dated before the company existed`,
@@ -546,6 +564,7 @@ function checkOrder(filings: Filing[], incorporation: Filing | null, misplaced: 
   if (rest.length > 0) {
     issues.push({
       kind: 'date-order',
+      summary: 'We kept the dates as filed.',
       severity: 'low',
       confidence: 'unsure',
       title: 'Some dates are out of step with their filing numbers',

@@ -82,6 +82,8 @@ export interface Issue {
   /** How sure we are of our reading. */
   confidence: 'certain' | 'likely' | 'unsure'
   title: string
+  /** What we did, short enough for one line on a phone. */
+  summary: string
   /** What the filings say. */
   found: string
   /** What we did about it. */

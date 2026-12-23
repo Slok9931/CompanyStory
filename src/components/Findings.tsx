@@ -54,10 +54,13 @@ export function Findings({ issues, onOpenFiling }: { issues: Issue[]; onOpenFili
               <ul className="mt-3 divide-y rounded-lg border bg-card">
                 {group.map((issue, i) => (
                   <li key={i} className="break-inside-avoid">
-                    <details open={severity !== 'low'} className="group">
-                      <summary className="flex min-h-12 items-center gap-3 rounded-lg px-4 py-3 text-lg leading-snug font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-5">
-                        <span className="min-w-0 flex-1 break-words">{issue.title}</span>
-                        <Toggle />
+                    <details className="group">
+                      <summary className="block rounded-lg px-4 py-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-5">
+                        <span className="flex items-baseline gap-3">
+                          <span className="min-w-0 flex-1 text-lg leading-snug font-semibold break-words">{issue.title}</span>
+                          <Toggle />
+                        </span>
+                        <span className="mt-0.5 block text-sm text-muted-foreground group-open:hidden">{issue.summary}</span>
                       </summary>
                       <dl className="grid gap-x-6 gap-y-1 px-4 pb-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-y-3 sm:px-5">
                         <Row term="The filings say">{issue.found}</Row>
