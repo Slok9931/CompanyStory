@@ -29,8 +29,8 @@ export function FilePicker({ open, onClose, onLoad }: Props) {
 
   const read = async (file: File | undefined) => {
     if (!file) return
-    // Refuse before reading: a huge file could freeze the page.
-    if (file.size > 8_000_000) return setProblem('This file is too large. Choose one under about 2 MB.')
+    // Refuse before reading: a huge file could freeze the page. This is the parser's own limit, in characters.
+    if (file.size > 2_000_000) return setProblem('This file is too large. Choose one under about 2 MB.')
     try {
       load(await file.text(), file.name)
     } catch {
