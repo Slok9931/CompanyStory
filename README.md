@@ -2,6 +2,8 @@
 
 A company's official filings, told as a story you can read in a minute. See [PLAN.md](PLAN.md) for the plan.
 
+The cleaning rules and the generated sentences are in `src/lib/filings`. The page is in `src/components`. Example files for the empty, broken, messy and very long cases are in `public/samples`.
+
 Built with React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Lucide icons and Apache ECharts.
 
 ```sh

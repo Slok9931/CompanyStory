@@ -1,9 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource-variable/anek-latin";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  --hero: #14263f;
+  --chart: #2b62ab;
+  --loss: #b53f26;
   --radius: 0.625rem;
   --background: oklch(0.985 0.003 250);
   --foreground: oklch(0.21 0.03 255);
@@ -26,6 +30,10 @@
 }
 
 @theme inline {
+  --font-sans: "Anek Latin Variable", system-ui, sans-serif;
+  --color-loss: var(--loss);
+  --color-hero: var(--hero);
+  --color-chart: var(--chart);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -54,7 +62,36 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    scroll-padding-top: 1.5rem;
+  }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background font-sans text-base leading-relaxed text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-balance;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-dark-text,
+  .print-dark-text * {
+    background: none !important;
+    color: #000 !important;
   }
 }

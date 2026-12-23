@@ -1,0 +1,75 @@
+{
+ "note": "This company and every figure are made up.",
+ "company": "Example Traders LLP",
+ "filings": [
+  {
+   "id": "M1",
+   "form": "Incorporation",
+   "filed": "2018-05-14",
+   "financial_year": null,
+   "directors": [
+    "Nisha Verma",
+    "Karan Shah"
+   ],
+   "capital_inr": 100000
+  },
+  {
+   "id": "M2",
+   "form": "Accounts",
+   "filed": "2019-10-28",
+   "financial_year": "2018-19",
+   "unit": "lakhs",
+   "revenue": 40,
+   "profit": 3
+  },
+  {
+   "id": "M3",
+   "form": "Accounts",
+   "filed": "2020-10-28",
+   "financial_year": "2019-20",
+   "unit": "dollars",
+   "revenue": 55,
+   "profit": 4
+  },
+  {
+   "id": "M4",
+   "form": "Accounts",
+   "filed": "31/02/2021",
+   "financial_year": "2020-21",
+   "unit": "lakhs",
+   "revenue": 62,
+   "profit": -2
+  },
+  {
+   "id": "M5",
+   "form": "Accounts",
+   "filed": "2022-10-28",
+   "financial_year": "2021-22",
+   "unit": "lakhs",
+   "revenue": "not available",
+   "profit": 5
+  },
+  {
+   "id": "M6",
+   "form": "Accounts",
+   "filed": "2023-10-28",
+   "financial_year": "2022-23",
+   "unit": "lakhs",
+   "revenue": "1,10.5",
+   "profit": 9
+  },
+  {
+   "id": "M7",
+   "form": "Director left",
+   "filed": "2023-12-01",
+   "financial_year": null,
+   "name": "Someone Else"
+  },
+  {
+   "form": "Loan registered",
+   "filed": "2023-12-05",
+   "lender": "Sample Bank"
+  },
+  null
+ ]
+}
