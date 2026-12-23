@@ -102,6 +102,8 @@ export interface YearRecord {
   /** Earlier versions replaced by `source`. */
   replaces: string[]
   shareholders: number | null
+  /** The annual return that gives the number of shareholders. */
+  shareholdersSource: string | null
 }
 
 export interface Loan {

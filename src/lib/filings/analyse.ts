@@ -218,6 +218,7 @@ function buildYears(filings: Filing[], incorporation: FilingOf<'incorporation'> 
     const versions = (byYear.get(financialYear) ?? []).sort(byVersion)
     const used = versions.at(-1)
     if (versions.length > 1) reportVersions(versions, issues)
+    const annualReturn = returns.findLast((f) => f.financialYear === financialYear && f.shareholders !== null)
     years.push({
       financialYear,
       status: used ? 'filed' : 'missing',
@@ -226,7 +227,8 @@ function buildYears(filings: Filing[], incorporation: FilingOf<'incorporation'> 
       asFiled: used ? { revenue: used.revenue, profit: used.profit, unit: used.unit } : null,
       source: used?.label ?? null,
       replaces: versions.slice(0, -1).map((f) => f.label),
-      shareholders: returns.findLast((f) => f.financialYear === financialYear)?.shareholders ?? null,
+      shareholders: annualReturn?.shareholders ?? null,
+      shareholdersSource: annualReturn?.label ?? null,
     })
   }
 

@@ -34,6 +34,22 @@ test('the impossible repayment date is not placed on the timeline', () => {
   assert.match(chapter('2019-20').sentences.join(' '), /since been repaid, but the date on file cannot be right/)
 })
 
+test('the shareholder change is told in 2022-23, citing both annual returns', () => {
+  assert.equal(chapter('2022-23').title, 'Revenue up 55%, shareholders go from 2 to 5')
+  assert.match(
+    chapter('2022-23').sentences.join(' '),
+    /The number of shareholders went from 2 in 2017-18 to 5 in 2022-23\. The file does not show when or how this happened\./,
+  )
+  assert.deepEqual(chapter('2022-23').sources, ['S1204', 'S1043', 'S1205'])
+  assert.equal(chapters.filter((c) => /shareholders/.test(c.sentences.join(' '))).length, 1)
+})
+
+test('a shareholder change between two returns in a row does not claim a gap', () => {
+  const text = tellStory(run(change(healthy(3), 'A31', { shareholders: 4 })))[2].sentences.join(' ')
+  assert.match(text, /went from 2 to 4 since the year before/)
+  assert.doesNotMatch(text, /does not show when/)
+})
+
 test('key facts', () => {
   assert.deepEqual(keyFacts(sample).map((f) => [f.label, f.value]), [
     ['Revenue', '₹11.25 crore'], ['Profit', '₹1.02 crore'], ['Directors now', '2'], ['Loans', 'All repaid'],

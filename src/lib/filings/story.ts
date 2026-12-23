@@ -91,6 +91,7 @@ export function tellStory(record: CompanyRecord): Chapter[] {
   const byYear = new Map(record.years.map((y) => [y.financialYear, y]))
   const labels = [...new Set([...byYear.keys(), ...events.keys()])].sort()
   let previous: FiledYear | null = null
+  let lastReturn: YearRecord | null = null
 
   return labels.map((financialYear) => {
     const year = byYear.get(financialYear)
@@ -126,7 +127,21 @@ export function tellStory(record: CompanyRecord): Chapter[] {
       tone = 'gap'
     }
 
-    const event = told.find((t) => t.title)?.title
+    let event = told.find((t) => t.title)?.title
+    if (year && year.shareholders !== null) {
+      const before: YearRecord | null = lastReturn
+      if (before && before.shareholders !== year.shareholders) {
+        const adjacent = start(before) === start(year) - 1
+        sentences.push(
+          adjacent
+            ? `The number of shareholders went from ${before.shareholders} to ${year.shareholders} since the year before.`
+            : `The number of shareholders went from ${before.shareholders} in ${before.financialYear} to ${year.shareholders} in ${financialYear}. The file does not show when or how this happened.`,
+        )
+        sources.push(before.shareholdersSource!, year.shareholdersSource!)
+        event ??= `Shareholders go from ${before.shareholders} to ${year.shareholders}`
+      }
+      lastReturn = year
+    }
     const isFirst = happened.some((f) => f.form === 'incorporation')
     if (event) title = isFirst || !title || title === 'First accounts' ? event : `${title}, ${event.charAt(0).toLowerCase()}${event.slice(1)}`
     return { financialYear, title: title || 'Other filings', sentences, sources: [...new Set(sources)], tone }

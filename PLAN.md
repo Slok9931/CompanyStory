@@ -37,7 +37,7 @@ The original filings are never changed. Every correction is labelled on the page
 | Annual returns cover only 3 of 9 years | S1015, S1043, S1205 | Say "not in this file", not "never filed" |
 | The 2019-20 accounts were filed in January 2021, later than the usual October | S1129 | Mention it neutrally, as Covid extensions may cover it |
 
-Shareholders also rose from 2 to 5 between the 2017-18 and 2022-23 annual returns. The file does not say who joined or when, so the page will not guess.
+Shareholders also rose from 2 to 5 between the 2017-18 and 2022-23 annual returns. The 2022-23 chapter reports this and says the file does not show when or how it happened.
 
 ## 3. Page structure
 
