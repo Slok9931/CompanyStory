@@ -9,4 +9,5 @@ npm install
 npm run dev      # start locally
 npm run build    # type-check and build to dist/
 npm run lint
+npm test         # data-cleaning tests (needs Node 24 or newer)
 ```

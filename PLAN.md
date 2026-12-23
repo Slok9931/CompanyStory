@@ -72,7 +72,7 @@ React, TypeScript and Vite, with Tailwind CSS, shadcn/ui components, Lucide icon
 
 ## 7. Build order
 
-- [ ] Data logic, with a test for every problem in section 2
+- [x] Data logic, with a test for every problem in section 2
 - [ ] Page and chart with the real data
 - [ ] Empty, wrong and very long input states, with test files
 - [ ] Checks at 360, 768 and 1440 px, plus keyboard, contrast and print
