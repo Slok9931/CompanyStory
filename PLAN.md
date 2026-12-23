@@ -66,7 +66,7 @@ A "Try another file" control accepts an uploaded or pasted JSON file. The checks
 
 ## 6. Technical approach
 
-React, TypeScript and Vite, with a hand-built SVG chart and no backend. The site is static, to be hosted on GitHub Pages. Data logic stays separate from the interface:
+React, TypeScript and Vite, with Tailwind CSS, shadcn/ui components, Lucide icons and Apache ECharts. There is no backend. The site is static, to be hosted on GitHub Pages. Data logic stays separate from the interface:
 
 `filings.json → validate → clean and log issues → build story → page`
 
