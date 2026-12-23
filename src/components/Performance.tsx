@@ -3,7 +3,7 @@ import { ChartColumn, ChevronLeft, ChevronRight, Table2 } from 'lucide-react'
 import { Section } from '@/components/Section'
 import { Sources } from '@/components/Sources'
 import { Button } from '@/components/ui/button'
-import { formatMoney, hasAccounts, type CompanyRecord, type YearRecord } from '@/lib/filings'
+import { formatMoney, hasAccounts, isImplausible, type CompanyRecord, type YearRecord } from '@/lib/filings'
 import { cn } from '@/lib/utils'
 
 // The chart library is large, so the words load first.
@@ -132,7 +132,11 @@ function YearDetail({ year }: { year: YearRecord }) {
       </>
     )
   }
-  const margin = year.revenue > 0 ? (year.profit / year.revenue) * 100 : null
+  // A percentage worked out from a figure we would not print is not worth showing.
+  const margin =
+    year.revenue > 0 && !isImplausible(year.revenue) && !isImplausible(year.profit)
+      ? (year.profit / year.revenue) * 100
+      : null
   return (
     <>
       <h3 className="font-semibold">{year.financialYear}</h3>
