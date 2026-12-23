@@ -79,6 +79,14 @@ test('reads dates, years and numbers', () => {
   assert.equal(parseNumber(''), null)
 })
 
+test('a figure too large to be real is not printed', () => {
+  assert.equal(formatMoney(1e18), 'an implausible figure (not shown)')
+  assert.equal(formatMoney(-1e18), 'an implausible figure (not shown)')
+  assert.equal(formatMoney(Number.POSITIVE_INFINITY), 'an implausible figure (not shown)')
+  // A company ten times the size of the largest Indian one still prints.
+  assert.equal(formatMoney(1e13), '₹10,00,000 crore')
+})
+
 test('formats money the Indian way', () => {
   assert.equal(formatMoney(112460000), '₹11.25 crore')
   assert.equal(formatMoney(-2260000), '−₹22.6 lakh')
