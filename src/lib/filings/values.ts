@@ -2,6 +2,19 @@ import type { Unit } from './types.ts'
 
 export const RUPEES_PER: Record<Unit, number> = { rupees: 1, lakhs: 1e5, crores: 1e7 }
 
+/**
+ * Above this, a rupee figure cannot be a real company's revenue, profit or loan.
+ * India's largest company by revenue files about ₹10 lakh crore (1e13), so the
+ * ceiling leaves room for one ten times its size.
+ */
+export const PLAUSIBLE_LIMIT = 1e14
+
+/** A figure too large to be real, or not a finite number. */
+export const isImplausible = (rupees: number) => !Number.isFinite(rupees) || Math.abs(rupees) > PLAUSIBLE_LIMIT
+
+/** Stands in for a figure we will not print. */
+export const IMPLAUSIBLE = 'an implausible figure (not shown)'
+
 const UNIT_NAMES: Record<string, Unit> = {
   rupee: 'rupees', rupees: 'rupees', inr: 'rupees',
   lakh: 'lakhs', lakhs: 'lakhs', lac: 'lakhs', lacs: 'lakhs',
@@ -59,6 +72,7 @@ const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 })
 
 /** Rupees as "₹8.91 crore", "₹96.4 lakh" or "₹45,000". */
 export function formatMoney(rupees: number): string {
+  if (isImplausible(rupees)) return IMPLAUSIBLE
   const size = Math.abs(rupees)
   const text =
     size >= 1e7 ? `${number.format(size / 1e7)} crore`
