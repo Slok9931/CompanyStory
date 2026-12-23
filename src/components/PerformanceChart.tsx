@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { EChart } from '@/components/EChart'
-import { chartDescription, chartScale, type Scale } from '@/lib/chart'
-import { formatMoney, type YearRecord } from '@/lib/filings'
+import { chartDescription, chartScale, yearSummary, type Scale } from '@/lib/chart'
+import { formatMoney, isImplausible, type YearRecord } from '@/lib/filings'
 
 const BLUE = '#2b62ab'
 const RED = '#c2482d'
@@ -47,7 +47,8 @@ export default function PerformanceChart({ years, selected, onSelect }: Props) {
       barCategoryGap: '30%',
       data: years.map((y, i) => {
         const value = y[key]
-        if (value === null) return null
+        // A figure too large to be real would flatten every real year, so it is not drawn.
+        if (value === null || isImplausible(value)) return null
         const below = value < 0
         return {
           value,
@@ -123,11 +124,31 @@ export default function PerformanceChart({ years, selected, onSelect }: Props) {
   }, [years, selected])
 
   return (
-    <EChart
-      option={option}
-      onSelect={onSelect}
-      label={chartDescription(years)}
-      className="h-[470px] w-full"
-    />
+    <div className="relative">
+      <EChart
+        option={option}
+        onSelect={onSelect}
+        label={chartDescription(years)}
+        className="h-[470px] w-full"
+      />
+      {/* The bars are drawn as one picture, so each year gets its own control over its column. */}
+      <div
+        role="group"
+        aria-label="Years on the chart"
+        className="pointer-events-none absolute top-[48px] right-2 bottom-[50px] left-9 flex"
+      >
+        {years.map((year, i) => (
+          <button
+            key={year.financialYear}
+            type="button"
+            aria-label={yearSummary(year)}
+            aria-pressed={i === selected}
+            onFocus={() => onSelect(i)}
+            onClick={() => onSelect(i)}
+            className="h-full flex-1 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          />
+        ))}
+      </div>
+    </div>
   )
 }
