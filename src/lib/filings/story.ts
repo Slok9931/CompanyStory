@@ -58,7 +58,12 @@ function revenueChange(now: number, before: number): string {
   const ratio = now / before
   const to = `to ${formatMoney(now)}`
   if (now === 0) return `Revenue fell to nothing, from ${formatMoney(before)}`
-  if (ratio >= 2.95) return `Revenue grew to about ${inWords(Math.round(ratio))} times the year before, reaching ${formatMoney(now)}`
+  if (ratio >= 2.95) {
+    const times = Math.round(ratio)
+    // A thousandfold jump is already hard to believe; a bigger one is a typo in the file, not a rate of growth.
+    if (times > 1000) return `Revenue grew more than a thousandfold, reaching ${formatMoney(now)}`
+    return `Revenue grew to about ${inWords(times)} times the year before, reaching ${formatMoney(now)}`
+  }
   if (ratio >= 2.05) return `Revenue more than doubled ${to}`
   if (ratio >= 1.95) return `Revenue doubled ${to}`
   const percent = Math.round(Math.abs(ratio - 1) * 100)
