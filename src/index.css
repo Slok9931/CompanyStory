@@ -89,6 +89,9 @@
   .no-print {
     display: none !important;
   }
+  .print-color {
+    print-color-adjust: exact;
+  }
   .print-dark-text,
   .print-dark-text * {
     background: none !important;

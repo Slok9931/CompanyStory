@@ -31,7 +31,13 @@ export function Performance({ record, onOpenFiling }: Props) {
     <Section
       id="performance"
       title="Revenue and profit"
-      intro={view === 'chart' ? 'Select a year on the chart to see its figures.' : 'Every year in one table.'}
+      intro={
+        years.length === 1
+          ? 'This file covers one year.'
+          : view === 'chart'
+            ? 'Select a year on the chart to see its figures.'
+            : 'Every year in one table.'
+      }
     >
       <div className="no-print mb-6 flex gap-2" role="group" aria-label="Choose a view">
         {(['chart', 'table'] as const).map((option) => (
@@ -54,13 +60,21 @@ export function Performance({ record, onOpenFiling }: Props) {
             <PerformanceChart years={years} selected={selected} onSelect={setSelected} />
           </Suspense>
           <Key years={years} />
-          <div className="mt-6 flex items-stretch gap-2 rounded-lg border bg-card sm:gap-4">
-            <Step label="Previous year" disabled={selected === 0} onClick={() => setSelected(selected - 1)} icon={<ChevronLeft aria-hidden />} />
-            <div className="min-w-0 flex-1 py-4" aria-live="polite">
+          <div className="no-print mt-6 flex items-stretch gap-2 rounded-lg border bg-card sm:gap-4">
+            {years.length > 1 && (
+              <Step label="Previous year" disabled={selected === 0} onClick={() => setSelected(selected - 1)} icon={<ChevronLeft aria-hidden />} />
+            )}
+            <div className={cn('min-w-0 flex-1 py-4', years.length === 1 && 'px-4')} aria-live="polite">
               <YearDetail year={year} />
               {year.source && <Sources labels={[...year.replaces, year.source]} onOpen={onOpenFiling} />}
             </div>
-            <Step label="Next year" disabled={selected === years.length - 1} onClick={() => setSelected(selected + 1)} icon={<ChevronRight aria-hidden />} />
+            {years.length > 1 && (
+              <Step label="Next year" disabled={selected === years.length - 1} onClick={() => setSelected(selected + 1)} icon={<ChevronRight aria-hidden />} />
+            )}
+          </div>
+          {/* Paper cannot be clicked, so print every year. */}
+          <div className="mt-6 hidden print:block">
+            <YearTable years={years} />
           </div>
         </>
       ) : (
@@ -70,13 +84,17 @@ export function Performance({ record, onOpenFiling }: Props) {
   )
 }
 
-function Step({ label, icon, ...props }: { label: string; icon: React.ReactNode } & React.ComponentProps<'button'>) {
+type StepProps = { label: string; icon: React.ReactNode; disabled: boolean; onClick: () => void }
+
+/** Uses aria-disabled, because a disabled button drops keyboard focus when the last year is reached. */
+function Step({ label, icon, disabled, onClick }: StepProps) {
   return (
     <button
       type="button"
       aria-label={label}
-      className="no-print grid w-11 shrink-0 place-items-center rounded-lg text-chart hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-default disabled:text-border disabled:hover:bg-transparent"
-      {...props}
+      className="no-print grid w-11 shrink-0 place-items-center rounded-lg text-chart hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-disabled:cursor-default aria-disabled:text-border aria-disabled:hover:bg-transparent"
+      aria-disabled={disabled}
+      onClick={disabled ? undefined : onClick}
     >
       {icon}
     </button>
@@ -100,7 +118,7 @@ function Key({ years }: { years: YearRecord[] }) {
 
 const KeyItem = ({ swatch, children }: { swatch: string; children: React.ReactNode }) => (
   <li className="flex items-center gap-2">
-    <span aria-hidden className={cn('size-3.5 rounded-sm', swatch)} />
+    <span aria-hidden className={cn('print-color size-3.5 rounded-sm', swatch)} />
     {children}
   </li>
 )

@@ -22,9 +22,9 @@ export function Timeline({ chapters, onOpenFiling }: { chapters: Chapter[]; onOp
     <Section id="timeline" title="Year by year" intro="What happened in each financial year, April to March.">
       <ol>
         {shown.map((chapter, i) => (
-          <li key={chapter.financialYear} className="relative pb-8 pl-8 last:pb-0">
+          <li key={chapter.financialYear} className="relative break-inside-avoid pb-8 pl-8 last:pb-0">
             {i < shown.length - 1 && <span aria-hidden className="absolute top-3 bottom-[-0.75rem] left-[6px] w-0.5 bg-border" />}
-            <span aria-hidden className={cn('absolute top-[7px] left-0 size-3.5 rounded-full border-2', DOT[chapter.tone])} />
+            <span aria-hidden className={cn('print-color absolute top-[7px] left-0 size-3.5 rounded-full border-2', DOT[chapter.tone])} />
             <div className="sm:grid sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-4">
               <p className="font-semibold text-muted-foreground tabular-nums">{chapter.financialYear}</p>
               <div>

@@ -57,7 +57,7 @@ export function FilingsList({ record, target }: { record: CompanyRecord; target:
     <Section id="filings" title="Original filings" intro={`${rows.length === 1 ? 'The only filing' : `All ${rows.length} filings`}, exactly as supplied and in the same order.`}>
       <ul ref={list} className="divide-y rounded-lg border bg-card">
         {shown.map((row) => (
-          <li key={row.index}>
+          <li key={row.index} className="break-inside-avoid">
             <details className="group">
               <summary className="flex items-start gap-3 rounded-lg px-4 py-3 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-5">
                 <span className="grid min-w-0 flex-1 gap-x-4 sm:grid-cols-[minmax(0,1fr)_7rem_6rem]">

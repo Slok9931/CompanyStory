@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react'
 import { Section } from '@/components/Section'
 import { Sources } from '@/components/Sources'
@@ -16,6 +17,24 @@ const SURE: Record<Issue['confidence'], string> = {
 }
 
 export function Findings({ issues, onOpenFiling }: { issues: Issue[]; onOpenFiling: (label: string) => void }) {
+  const list = useRef<HTMLDivElement>(null)
+
+  // Closed items would print without their explanation.
+  useEffect(() => {
+    let opened: HTMLDetailsElement[] = []
+    const open = () => {
+      opened = [...(list.current?.querySelectorAll('details') ?? [])].filter((d) => !d.open)
+      opened.forEach((d) => (d.open = true))
+    }
+    const restore = () => opened.forEach((d) => (d.open = false))
+    window.addEventListener('beforeprint', open)
+    window.addEventListener('afterprint', restore)
+    return () => {
+      window.removeEventListener('beforeprint', open)
+      window.removeEventListener('afterprint', restore)
+    }
+  }, [])
+
   return (
     <Section id="problems" title="Problems in the data" intro="What looked wrong in the filings, and how we handled it. The original records are never changed.">
       {issues.length === 0 && (
@@ -23,7 +42,7 @@ export function Findings({ issues, onOpenFiling }: { issues: Issue[]; onOpenFili
           <CircleCheck aria-hidden className="shrink-0 text-chart" /> We checked these filings and found no problems.
         </p>
       )}
-      <div className="space-y-10">
+      <div ref={list} className="space-y-10">
         {LEVELS.map(({ severity, title, icon: Icon, tone }) => {
           const group = issues.filter((issue) => issue.severity === severity)
           if (group.length === 0) return null
@@ -34,7 +53,7 @@ export function Findings({ issues, onOpenFiling }: { issues: Issue[]; onOpenFili
               </h3>
               <ul className="mt-3 divide-y rounded-lg border bg-card">
                 {group.map((issue, i) => (
-                  <li key={i}>
+                  <li key={i} className="break-inside-avoid">
                     <details open={severity !== 'low'} className="group">
                       <summary className="flex min-h-12 items-center gap-3 rounded-lg px-4 py-3 text-lg leading-snug font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:px-5">
                         <span className="min-w-0 flex-1 break-words">{issue.title}</span>

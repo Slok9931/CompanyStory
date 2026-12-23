@@ -30,7 +30,7 @@ The original filings are never changed. Every correction is labelled on the page
 |---|---|---|
 | The 2023-24 unit looks wrong: ₹8.91 lakh falls between ₹638 lakh and ₹1,124.6 lakh | S1239 | Read it as crore, mark it as our correction and show the filed value |
 | The 2020-21 accounts are missing | None | Leave a visible gap, with no estimate and no joining line |
-| The loan is repaid (June 2019) before it is registered (January 2020) | S1102, S1190 | Show the loan as repaid, date uncertain. The filing number falls between December 2022 and October 2023 filings, so the date is probably a typo. We do not invent a replacement |
+| The loan is repaid (June 2019) before it is registered (January 2020) | S1102, S1190 | Show the loan as repaid, date uncertain. The date is probably a typo. One clue is the filing number, which falls between December 2022 and October 2023 filings. It is only a clue, as numbers do not always follow dates: S1129 is dated 12 January 2021, but S1130 is dated 2 December 2020. We do not invent a replacement |
 | The 2021-22 accounts were filed twice | S1166, S1171 | Use the revised version and show the change: revenue up ₹10 lakh, profit down ₹1.7 lakh |
 | One filing appears twice, once dated `29/10/2019` | S1081 | Count it once and standardise the date |
 | Amounts mix rupees, lakhs and crores | All accounts | Convert everything to one unit |
@@ -75,8 +75,8 @@ React, TypeScript and Vite, with Tailwind CSS, shadcn/ui components, Lucide icon
 - [x] Data logic, with a test for every problem in section 2
 - [x] Page and chart with the real data
 - [x] Empty, wrong and very long input states, with test files
-- [ ] Checks at 360, 768 and 1440 px, plus keyboard, contrast and print
-- [ ] README covering decisions and how AI was used
-- [ ] Deployment to GitHub Pages
+- [x] Checks at 360, 768 and 1440 px, plus keyboard, contrast and print
+- [x] README covering decisions and how AI was used
+- [x] Deployment to GitHub Pages
 
 If time runs short, print styling goes first, then pasted input (upload stays). The tests and phone checks stay.

@@ -51,6 +51,8 @@ test('the loan is repaid with an uncertain date', () => {
   assert.equal(record.loans[0].status, 'repaid-date-uncertain')
   const found = issue(record, 'loan-order')
   assert.deepEqual(found.filings, ['S1102', 'S1190'])
+  assert.match(found.found, /probably a typing mistake/)
+  assert.match(found.found, /only a clue, .*S1129 is dated 12 January 2021, but S1130 is dated earlier, 2 December 2020/)
   assert.match(found.found, /between S1171 \(15 December 2022\) and S1204 \(29 October 2023\)/)
 })
 

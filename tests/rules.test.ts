@@ -130,6 +130,7 @@ describe('dates', () => {
   test('a date out of step with its number', () => {
     const found = issue(run(change(healthy(5), 'A31', { filed: '2010-11-27' })), 'date-order')
     assert.deepEqual(found.filings, ['A31'])
+    assert.match(found.found, /only a clue, not proof/)
   })
 })
 

@@ -35,7 +35,7 @@ export default function App() {
 
   return (
     <>
-      <div className="print-dark-text bg-hero text-white">
+      <div className="print-dark-text bg-hero text-white [--ring:white]">
         <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <p className="text-lg font-semibold">Company Story</p>
           <Button

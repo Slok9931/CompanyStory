@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { EChart } from '@/components/EChart'
+import { chartDescription, chartScale, type Scale } from '@/lib/chart'
 import { formatMoney, type YearRecord } from '@/lib/filings'
 
 const BLUE = '#2b62ab'
@@ -14,12 +15,12 @@ const stripes = { symbol: 'rect', color: 'rgba(255,255,255,0.6)', dashArrayX: [1
 /** Revenue and profit differ too much in size to share an axis, so each gets its own panel. */
 export default function PerformanceChart({ years, selected, onSelect }: Props) {
   const option = useMemo(() => {
-    const largest = Math.max(...years.flatMap((y) => [y.revenue ?? 0, Math.abs(y.profit ?? 0)]))
-    const [unit, size] = largest >= 1e7 ? ['crore', 1e7] : largest >= 1e5 ? ['lakh', 1e5] : ['', 1]
+    const revenueScale = chartScale(years.map((y) => y.revenue))
+    const profitScale = chartScale(years.map((y) => y.profit))
     const canHover = window.matchMedia('(hover: hover)').matches
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    const bands = years.map((y, i) => (i === selected ? '#e3ecf8' : y.status === 'missing' ? '#eef0f4' : 'transparent'))
+    const bands = years.map((y, i) => (i === selected && years.length > 1 ? '#e3ecf8' : y.status === 'missing' ? '#eef0f4' : 'transparent'))
     const names = years.map((y) => y.financialYear)
     const axis = {
       type: 'category',
@@ -27,12 +28,15 @@ export default function PerformanceChart({ years, selected, onSelect }: Props) {
       axisTick: { show: false },
       splitArea: { show: true, interval: 0, areaStyle: { color: bands } },
     }
-    const values = {
+    const values = (panel: number, { size, flat }: Scale, splitNumber: number) => ({
       type: 'value',
-      splitNumber: 3,
-      axisLabel: { color: INK, fontSize: 12, formatter: (v: number) => (v / size).toLocaleString('en-IN').replace('-', '−') },
-      splitLine: { lineStyle: { color: '#dfe4ec' } },
-    }
+      gridIndex: panel,
+      splitNumber,
+      // With only zeros to plot, show a single zero line. Otherwise never split a rupee.
+      ...(flat ? { min: 0, max: 1, interval: 1 } : size === 1 ? { minInterval: 1 } : {}),
+      axisLabel: { color: INK, fontSize: 12, formatter: (v: number) => (flat && v !== 0 ? '' : (v / size).toLocaleString('en-IN').replace('-', '−')) },
+      splitLine: { show: !flat, lineStyle: { color: '#dfe4ec' } },
+    })
     const bars = (key: 'revenue' | 'profit', panel: number) => ({
       name: key,
       type: 'bar',
@@ -54,21 +58,22 @@ export default function PerformanceChart({ years, selected, onSelect }: Props) {
           },
           label: {
             show: i === selected,
-            position: below ? 'bottom' : 'top',
+            // Above the zero line for losses too, or it can cover the year underneath.
+            position: 'top',
             align: years.length > 4 && i === 0 ? 'left' : years.length > 4 && i === years.length - 1 ? 'right' : 'center',
             offset: years.length > 4 && i === 0 ? [-12, 0] : years.length > 4 && i === years.length - 1 ? [12, 0] : [0, 0],
             formatter: formatMoney(value),
             color: '#14263f',
             fontWeight: 600,
             fontSize: 13,
-            backgroundColor: '#e3ecf8',
+            backgroundColor: years.length > 1 ? '#e3ecf8' : 'transparent',
             borderRadius: 3,
             padding: [3, 5],
           },
         }
       }),
     })
-    const title = (text: string, top: number) => ({
+    const title = (text: string, { unit }: Scale, top: number) => ({
       text: unit ? `${text}, ₹ ${unit}` : `${text}, ₹`,
       left: 0,
       top,
@@ -79,7 +84,7 @@ export default function PerformanceChart({ years, selected, onSelect }: Props) {
       animationDuration: still ? 0 : 500,
       animationDurationUpdate: 0,
       textStyle: { fontFamily: FONT },
-      title: [title('Revenue', 0), title('Profit or loss', 262)],
+      title: [title('Revenue', revenueScale, 0), title('Profit or loss', profitScale, 262)],
       grid: [
         { left: 36, right: 8, top: 48, height: 190 },
         { left: 36, right: 8, top: 310, height: 110 },
@@ -95,8 +100,8 @@ export default function PerformanceChart({ years, selected, onSelect }: Props) {
         },
       ],
       yAxis: [
-        { ...values, gridIndex: 0 },
-        { ...values, gridIndex: 1, splitNumber: 2 },
+        values(0, revenueScale, 3),
+        values(1, profitScale, 2),
       ],
       tooltip: {
         show: canHover,
@@ -117,14 +122,12 @@ export default function PerformanceChart({ years, selected, onSelect }: Props) {
     }
   }, [years, selected])
 
-  const first = years[0].financialYear
-  const last = years.at(-1)!.financialYear
   return (
     <EChart
       option={option}
       onSelect={onSelect}
-      label={`Bar charts of revenue and profit from ${first} to ${last}. The same figures are in the table view.`}
-      className="h-[470px] w-full cursor-pointer"
+      label={chartDescription(years)}
+      className="h-[470px] w-full"
     />
   )
 }

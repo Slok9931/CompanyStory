@@ -179,11 +179,22 @@ function numberWindow(filing: Filing, filings: Filing[]) {
   return before && after && before.filed! <= after.filed! ? { before, after } : null
 }
 
-const windowText = (filing: Filing, filings: Filing[]) => {
+/**
+ * What the filing's number suggests about its date. Numbers do not always follow dates, so this is only
+ * ever offered as a clue, with an example from the same file when there is one.
+ */
+function numberClue(filing: Filing, filings: Filing[]): string {
   const window = numberWindow(filing, filings)
-  return window
-    ? ` Its number falls between ${window.before.label} (${formatDate(window.before.filed!)}) and ${window.after.label} (${formatDate(window.after.filed!)}), so the date is probably a typing mistake.`
-    : ''
+  if (!window) return ''
+  const others = numbered(filings).map((o) => o.filing).filter((f) => f !== filing)
+  const at = others.findIndex((f, i) => i + 1 < others.length && f.filed! > others[i + 1].filed!)
+  const { before, after } = window
+  return (
+    ` The date is probably a typing mistake. One clue is its number, ${filing.label}, which falls between ${before.label} (${formatDate(before.filed!)}) and ${after.label} (${formatDate(after.filed!)}).` +
+    (at >= 0
+      ? ` It is only a clue, because numbers in this file do not always follow dates: ${others[at].label} is dated ${formatDate(others[at].filed!)}, but ${others[at + 1].label} is dated earlier, ${formatDate(others[at + 1].filed!)}.`
+      : ' It is only a clue, not proof.')
+  )
 }
 
 function buildYears(filings: Filing[], incorporation: FilingOf<'incorporation'> | null, misplaced: Set<Filing>, issues: Issue[]): YearRecord[] {
@@ -477,7 +488,7 @@ function buildLoans(filings: Filing[], issues: Issue[]): Loan[] {
       severity: 'high',
       confidence: 'likely',
       title: 'A loan is repaid before it begins',
-      found: `The ${formatMoney(r.amount)} loan from ${r.lender} is marked repaid on ${formatDate(r.filed)}, but was only registered on ${formatDate(start.filed)}.${windowText(r, filings)}`,
+      found: `The ${formatMoney(r.amount)} loan from ${r.lender} is marked repaid on ${formatDate(r.filed)}, but was only registered on ${formatDate(start.filed)}.${numberClue(r, filings)}`,
       action: 'We show the loan as repaid, with the repayment date uncertain. We did not guess a new date.',
       filings: [start.label, r.label],
       financialYears: [],
@@ -538,7 +549,7 @@ function checkOrder(filings: Filing[], incorporation: Filing | null, misplaced: 
       severity: 'low',
       confidence: 'unsure',
       title: 'Some dates are out of step with their filing numbers',
-      found: `Filing numbers normally rise with time, but not for ${joinList(labels(rest).slice(0, 5))}.${rest.length === 1 ? windowText(rest[0], filings) : ''}`,
+      found: `Filing numbers normally rise with time, but not for ${joinList(labels(rest).slice(0, 5))}.${rest.length === 1 ? numberClue(rest[0], filings) : ''}`,
       action: 'We kept the dates as filed.',
       filings: labels(rest),
       financialYears: [],
